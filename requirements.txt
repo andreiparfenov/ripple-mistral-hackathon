@@ -1,0 +1,12 @@
+mistralai
+sentence-transformers
+faiss-cpu
+numpy
+python-frontmatter
+python-dotenv
+pathlib
+requests
+networkx
+matplotlib
+streamlit
+pyperclip
