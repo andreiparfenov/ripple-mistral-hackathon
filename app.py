@@ -285,7 +285,6 @@ if mode == "Paste text to find":
     user_input = st.text_area(
         "Selected text",
         placeholder="Paste the text you're modifying...",
-        value="API keys must be 32 characters",
         height=100,
     )
 else:
@@ -404,19 +403,21 @@ if "references" in st.session_state and st.session_state.references:
                         st.code(chunk['content'][:500] + ("..." if len(chunk['content']) > 500 else ""), language="markdown")
                     
                     if use_ai and chunk.get('score', 0) > 0.750:
-                        col_ai1, col_ai2 = st.columns(2)
-                        with col_ai1:
-                            if st.button(f"Explain", key=f"explain_{chunk['chunk_id']}"):
-                                if chunk['chunk_id'] not in st.session_state.ai_explanations:
-                                    st.session_state.ai_explanations[chunk['chunk_id']] = get_explanation(
-                                        chunk['chunk_id'], chunk['content'], st.session_state.last_query, mistral_api_key
-                                    )
-                        with col_ai2:
-                            if st.button(f"Suggest", key=f"suggest_{chunk['chunk_id']}"):
-                                if chunk['chunk_id'] not in st.session_state.ai_suggestions:
-                                    st.session_state.ai_suggestions[chunk['chunk_id']] = get_suggestion(
-                                        chunk['chunk_id'], chunk['content'], st.session_state.last_query, mistral_api_key
-                                    )
+                        # Use a form to prevent full page reload on button click
+                        with st.form(key=f"ai_form_{chunk['chunk_id']}"):
+                            col_ai1, col_ai2 = st.columns(2)
+                            with col_ai1:
+                                if st.form_submit_button(f"Explain", key=f"explain_{chunk['chunk_id']}"):
+                                    if chunk['chunk_id'] not in st.session_state.ai_explanations:
+                                        st.session_state.ai_explanations[chunk['chunk_id']] = get_explanation(
+                                            chunk['chunk_id'], chunk['content'], st.session_state.last_query, mistral_api_key
+                                        )
+                            with col_ai2:
+                                if st.form_submit_button(f"Suggest", key=f"suggest_{chunk['chunk_id']}"):
+                                    if chunk['chunk_id'] not in st.session_state.ai_suggestions:
+                                        st.session_state.ai_suggestions[chunk['chunk_id']] = get_suggestion(
+                                            chunk['chunk_id'], chunk['content'], st.session_state.last_query, mistral_api_key
+                                        )
                     
                     # Display AI results
                     if use_ai:
