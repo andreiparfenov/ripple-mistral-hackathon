@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-cli.py - Command-line interface for Ripple semantic search.
+cli.py - Command-line interface for Ripple's Documentation & Knowledge Consistency System.
 
 Usage:
     python src/cli.py --query "embeddings" --repo ../platform-docs-public
@@ -28,7 +28,7 @@ DEFAULT_K = 5
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Ripple - Semantic cross-reference engine for documentation"
+        description="Ripple - Documentation & Knowledge Consistency System"
     )
     
     # Indexing mode

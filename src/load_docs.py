@@ -42,17 +42,33 @@ def relative_path(filepath: Path) -> str:
 def parse_markdown(filepath: Path) -> Dict[str, Any]:
     """
     Parse a markdown file, extracting frontmatter and content.
-    Returns a dict with 'content', 'frontmatter', and 'path'.
+    Returns a dict with 'content', 'frontmatter', 'path', and 'raw_lines' for line tracking.
     """
     with open(filepath, "r", encoding="utf-8") as f:
-        content = f.read()
-
-    parsed = frontmatter.loads(content)
+        raw_lines = f.readlines()
+    
+    raw_content = "".join(raw_lines)
+    parsed = frontmatter.loads(raw_content)
+    
+    # Count frontmatter lines to determine content start
+    content_start_line = 1
+    if parsed.metadata:
+        # Count lines until we find the second '---'
+        frontmatter_end = 0
+        for i, line in enumerate(raw_lines):
+            if line.strip() == "---":
+                if frontmatter_end > 0:
+                    content_start_line = i + 2  # Line after the closing ---
+                    break
+                else:
+                    frontmatter_end += 1
     
     return {
         "path": relative_path(filepath),
         "frontmatter": dict(parsed.metadata) if parsed.metadata else {},
         "content": parsed.content,
+        "raw_lines": raw_lines,
+        "content_start_line": content_start_line,
     }
 
 
@@ -90,7 +106,7 @@ def build_chunk_id(filepath: str, heading: str = None, index: int = 0) -> str:
 def load_all_docs() -> List[Dict[str, Any]]:
     """
     Main function: walk the repo, parse all .md files, return list of doc dicts.
-    Each dict has: content (raw markdown string), path (relative path), chunk_id.
+    Each dict has: content (raw markdown string), path (relative path), chunk_id, and line info.
     """
     md_files = find_markdown_files(MD_PATH)
     
@@ -103,6 +119,7 @@ def load_all_docs() -> List[Dict[str, Any]]:
         
         # For now, treat the entire file as one chunk
         # chunk.py will handle splitting into ~500-token chunks
+        # Store content with line information for later chunking
         chunk = {
             "content": doc["content"],
             "path": doc["path"],

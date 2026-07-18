@@ -1,5 +1,5 @@
 """
-search.py - Semantic search core for Ripple.
+search.py - Search core for Ripple's Documentation & Knowledge Consistency System.
 
 Provides:
 - embed_query: Embed a single query string

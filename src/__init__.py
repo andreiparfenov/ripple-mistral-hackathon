@@ -1,5 +1,5 @@
 """
-Ripple - Semantic cross-reference engine for documentation / learning materials.
+Ripple - Documentation & Knowledge Consistency System.
 """
 
 from .load_docs import load_all_docs

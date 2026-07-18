@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-app.py - Streamlit UI for Ripple's Cross-Reference Maintenance & Query Explanation.
+app.py - Streamlit UI for Ripple's Documentation & Knowledge Consistency System.
 
 Core features:
 - Cross-reference: "I'm changing THIS text → show me everywhere else to update"
@@ -60,7 +60,7 @@ Explanation in 2-3 sentences: [Why this is better]
 
 # Page config
 st.set_page_config(
-    page_title="Ripple – Cross-Reference & Explain",
+    page_title="Ripple – Documentation & Knowledge Consistency",
     page_icon="🔗",
     layout="wide"
 )
@@ -83,16 +83,16 @@ def load_or_create_index(repo_url: str = None):
         st.session_state.indexing_status = "Please enter a GitHub repository URL in the sidebar"
         return None
     
-    with st.spinner(f"🔄 Indexing {repo_url}... Please wait (this may take a minute)"):
+    with st.spinner(f"Indexing {repo_url}... Please wait (this may take a minute)"):
         try:
             index_docs(repo_url, backend="mistral")
             st.session_state.indexed = True
             st.session_state.repo_url = repo_url
-            st.session_state.indexing_status = f"✅ Successfully indexed {repo_url}! Ready to search."
+            st.session_state.indexing_status = f"Successfully indexed {repo_url}! Ready to search."
             return True
         except Exception as e:
             st.session_state.indexed = False
-            st.session_state.indexing_status = f"❌ Failed to index: {e}"
+            st.session_state.indexing_status = f"Failed to index: {e}"
             st.error(f"Error: {e}")
             return None
 
@@ -105,13 +105,8 @@ def check_index_status():
 
 
 def get_score_color(score: float) -> str:
-    """Return color emoji based on score."""
-    if score >= 0.9:
-        return "🟢"
-    elif score >= 0.7:
-        return "🟡"
-    else:
-        return "🔴"
+    """Return empty string (color indicators removed)."""
+    return ""
 
 
 async def call_mistral_small(prompt: str, api_key: str) -> str:
@@ -199,7 +194,7 @@ check_index_status()
 
 
 # Title
-st.title("🔗 Ripple – Cross-Reference & Query Explanation")
+st.title("Ripple – Documentation & Knowledge Consistency")
 st.markdown("Index GitHub repos to find, understand, and improve documentation references")
 
 # Sidebar
@@ -217,7 +212,7 @@ with st.sidebar:
     repo_url = repo_url.strip()
     st.session_state.repo_url = repo_url
     
-    if st.button("📚 Index Repository", use_container_width=True):
+    if st.button("Index Repository", use_container_width=True):
         if repo_url and repo_url.strip():
             st.session_state.needs_indexing = True
             st.session_state.repo_url = repo_url
@@ -235,7 +230,7 @@ with st.sidebar:
     # Mode selection
     mode = st.radio(
         "Input Mode",
-        ["📝 Paste text to find", "❓ Free-form query"],
+        ["Paste text to find", "Free-form query"],
         horizontal=True
     )
     
@@ -267,7 +262,7 @@ if st.session_state.get("needs_indexing"):
     repo_url = st.session_state.get("repo_url")
     # Extra safety: strip whitespace from session state URL
     repo_url = repo_url.strip()
-    st.markdown(f"### 🚀 Indexing: {repo_url}")  # Always show this
+    st.markdown(f"### Indexing: {repo_url}")  # Always show this
     st.markdown("*Please wait, this may take a minute...*")
     
     # Reset indexed flag since we're creating a new index
@@ -277,18 +272,16 @@ if st.session_state.get("needs_indexing"):
             index_docs(repo_url, backend="mistral")
             st.session_state.indexed = True
             st.session_state.needs_indexing = False
-            st.session_state.indexing_status = f"✅ Successfully indexed {repo_url}! Ready to search."
-            st.rerun()  # Refresh to show success message immediately
+            st.session_state.indexing_status = f"Successfully indexed {repo_url}! Ready to search."
         except Exception as e:
             st.session_state.indexed = False
             st.session_state.needs_indexing = False
-            st.session_state.indexing_status = f"❌ Failed to index: {e}"
+            st.session_state.indexing_status = f"Failed to index: {e}"
             st.error(f"Error: {e}")
             st.error("Please make sure MISTRAL_API_KEY is set if using Mistral backend")
-            st.rerun()  # Refresh to show error message immediately
 
-if mode == "📝 Paste text to find":
-    st.markdown("### 📝 Paste the text you're changing")
+if mode == "Paste text to find":
+    st.markdown("### Paste the text you're changing")
     user_input = st.text_area(
         "Selected text",
         placeholder="Paste the text you're modifying...",
@@ -296,7 +289,7 @@ if mode == "📝 Paste text to find":
         height=100,
     )
 else:
-    st.markdown("### ❓ What are you editing?")
+    st.markdown("### What are you editing?")
     user_input = st.text_area(
         "Query",
         placeholder="I want to edit the API key authentication explanation...",
@@ -308,7 +301,7 @@ col1, col2, col3 = st.columns([1, 1, 1])
 
 with col2:
     search_clicked = st.button(
-        "🔍 Find & Explain",
+        "Find & Explain",
         use_container_width=True,
         type="primary"
     )
@@ -326,7 +319,7 @@ if search_clicked:
                 with open(os.path.join("data", "chunks.json"), "r") as f:
                     chunks = json.load(f)
                 
-                if mode == "📝 Paste text to find":
+                if mode == "Paste text to find":
                     references = find_references(
                         selected_text=user_input,
                         index=index,
@@ -379,9 +372,9 @@ if search_clicked:
 if "references" in st.session_state and st.session_state.references:
     st.markdown("---")
     
-    mode_label = "text" if st.session_state.mode == "📝 Paste text to find" else "query"
+    mode_label = "text" if st.session_state.mode == "Paste text to find" else "query"
     
-    st.markdown(f"### 🎯 Found {len(st.session_state.references)} files referencing: _'{st.session_state.last_query}'_")
+    st.markdown(f"### Found {len(st.session_state.references)} files referencing: _'{st.session_state.last_query}'_")
     
     # Check for API key for Mistral Small
     mistral_api_key = os.environ.get("MISTRAL_API_KEY", None)
@@ -396,10 +389,8 @@ if "references" in st.session_state and st.session_state.references:
     chunk_counter = 0
     
     for ref in st.session_state.references:
-        color = get_score_color(ref['avg_score'])
-        
         with st.expander(
-            f"{color} **{ref['path']}** – Avg score: {ref['avg_score']:.3f} ({ref['total']} matches)",
+            f"{ref['path']} – Avg score: {ref['avg_score']:.3f} ({ref['total']} matches)",
             expanded=True
         ):
             for chunk in ref['chunks']:
@@ -409,33 +400,31 @@ if "references" in st.session_state and st.session_state.references:
                     st.markdown(f"**Score:** `{chunk['score']:.3f}`")
                     st.markdown(f"**Chunk:** `{chunk['chunk_id']}`")
                     
-                    with st.expander("📖 Original Content"):
+                    with st.expander("Original Content"):
                         st.code(chunk['content'][:500] + ("..." if len(chunk['content']) > 500 else ""), language="markdown")
                     
                     if use_ai and chunk.get('score', 0) > 0.750:
                         col_ai1, col_ai2 = st.columns(2)
                         with col_ai1:
-                            if st.button(f"💡 Explain", key=f"explain_{chunk['chunk_id']}"):
+                            if st.button(f"Explain", key=f"explain_{chunk['chunk_id']}"):
                                 if chunk['chunk_id'] not in st.session_state.ai_explanations:
                                     st.session_state.ai_explanations[chunk['chunk_id']] = get_explanation(
                                         chunk['chunk_id'], chunk['content'], st.session_state.last_query, mistral_api_key
                                     )
-                                    st.rerun()
                         with col_ai2:
-                            if st.button(f"✏️ Suggest", key=f"suggest_{chunk['chunk_id']}"):
+                            if st.button(f"Suggest", key=f"suggest_{chunk['chunk_id']}"):
                                 if chunk['chunk_id'] not in st.session_state.ai_suggestions:
                                     st.session_state.ai_suggestions[chunk['chunk_id']] = get_suggestion(
                                         chunk['chunk_id'], chunk['content'], st.session_state.last_query, mistral_api_key
                                     )
-                                    st.rerun()
                     
                     # Display AI results
                     if use_ai:
                         if chunk['chunk_id'] in st.session_state.ai_explanations:
-                            st.markdown(f"**💡 Why matched:** {st.session_state.ai_explanations[chunk['chunk_id']]}")
+                            st.markdown(f"**Why matched:** {st.session_state.ai_explanations[chunk['chunk_id']]}")
                         if chunk['chunk_id'] in st.session_state.ai_suggestions:
                             sugg = st.session_state.ai_suggestions[chunk['chunk_id']]
-                            with st.expander("✏️ Suggested Edit"):
+                            with st.expander("Suggested Edit"):
                                 st.code(sugg["text"], language="markdown")
                                 if sugg.get("explanation"):
                                     st.markdown(f"_{sugg['explanation']}_")
@@ -455,7 +444,7 @@ if "references" in st.session_state and st.session_state.references:
                         if line_num != '?':
                             try:
                                 context = get_context(ref['path'], line_num)
-                                with st.expander("📍 Context"):
+                                with st.expander("Context"):
                                     st.code(context, language="markdown")
                             except Exception as e:
                                 st.warning(f"Could not load context: {e}")
@@ -464,27 +453,22 @@ if "references" in st.session_state and st.session_state.references:
     
     st.markdown("---")
     total_matches = sum(r['total'] for r in st.session_state.references)
-    st.success(f"✓ Search complete. {total_matches} total matches across {len(st.session_state.references)} files.")
+    st.success(f"Search complete. {total_matches} total matches across {len(st.session_state.references)} files.")
     
     if not use_ai:
-        st.info("💡 **Tip:** Set `MISTRAL_API_KEY` environment variable to enable AI explanations and suggestions.")
+        st.info("**Tip:** Set `MISTRAL_API_KEY` environment variable to enable AI explanations and suggestions.")
 
 # Footer
 st.markdown("---")
 st.markdown("""
-### 💡 Use Cases
-- **"I renamed this function – where else is it mentioned?"** → Paste text mode
-- **"Explain RAG to a beginner"** → Free-form query mode
-- **"Find all tutorials that need updating"** → Free-form query mode
+### Use cases
+- **"Embeddings are vector representations of text that capture semantic meaning"** → Paste text mode
+- **"I want to update the embeddings definition. Find all occurrences"** → Free-form query mode
+- **"I changed the API endpoint. Find all docs that reference it"** → Free-form query mode
 
-### 🎯 Color Coding
-- 🟢 Score ≥ 0.9: High confidence match
-- 🟡 Score 0.7-0.9: Good match
-- 🔴 Score < 0.7: Weak match (may need review)
-
-### 🤖 AI Features
-- **Explain button:** Get AI explanation for a specific reference (only for confidence > 0.750)
+### AI assistance
+- **Explain button:** Get explanation for a specific reference (only for confidence > 0.750)
 - **Suggest button:** Get improved markdown with explanation (only for confidence > 0.750)
-- AI generates on-demand per reference - click when you need it
+- LLM generates on-demand per reference. Click when you need it
 - Requires `MISTRAL_API_KEY` for Mistral Small model
 """)
