@@ -402,33 +402,39 @@ if "references" in st.session_state and st.session_state.references:
                     with st.expander("Original Content"):
                         st.code(chunk['content'][:500] + ("..." if len(chunk['content']) > 500 else ""), language="markdown")
                     
+                    # Create placeholder for AI results to prevent layout shift
+                    ai_results_placeholder = st.empty()
+                    
                     if use_ai and chunk.get('score', 0) > 0.750:
-                        # Use a form to prevent full page reload on button click
-                        with st.form(key=f"ai_form_{chunk['chunk_id']}"):
-                            col_ai1, col_ai2 = st.columns(2)
-                            with col_ai1:
-                                if st.form_submit_button(f"Explain", key=f"explain_{chunk['chunk_id']}"):
-                                    if chunk['chunk_id'] not in st.session_state.ai_explanations:
+                        col_ai1, col_ai2 = st.columns(2)
+                        with col_ai1:
+                            if st.button(f"Explain", key=f"explain_{chunk['chunk_id']}"):
+                                if chunk['chunk_id'] not in st.session_state.ai_explanations:
+                                    with st.spinner("Generating explanation..."):
                                         st.session_state.ai_explanations[chunk['chunk_id']] = get_explanation(
                                             chunk['chunk_id'], chunk['content'], st.session_state.last_query, mistral_api_key
                                         )
-                            with col_ai2:
-                                if st.form_submit_button(f"Suggest", key=f"suggest_{chunk['chunk_id']}"):
-                                    if chunk['chunk_id'] not in st.session_state.ai_suggestions:
+                        with col_ai2:
+                            if st.button(f"Suggest", key=f"suggest_{chunk['chunk_id']}"):
+                                if chunk['chunk_id'] not in st.session_state.ai_suggestions:
+                                    with st.spinner("Generating suggestion..."):
                                         st.session_state.ai_suggestions[chunk['chunk_id']] = get_suggestion(
                                             chunk['chunk_id'], chunk['content'], st.session_state.last_query, mistral_api_key
                                         )
-                    
-                    # Display AI results
-                    if use_ai:
-                        if chunk['chunk_id'] in st.session_state.ai_explanations:
-                            st.markdown(f"**Why matched:** {st.session_state.ai_explanations[chunk['chunk_id']]}")
-                        if chunk['chunk_id'] in st.session_state.ai_suggestions:
-                            sugg = st.session_state.ai_suggestions[chunk['chunk_id']]
-                            with st.expander("Suggested Edit"):
-                                st.code(sugg["text"], language="markdown")
-                                if sugg.get("explanation"):
-                                    st.markdown(f"_{sugg['explanation']}_")
+                        
+                        # Display AI results in placeholder
+                        with ai_results_placeholder.container():
+                            if chunk['chunk_id'] in st.session_state.ai_explanations:
+                                st.markdown(f"**Why matched:** {st.session_state.ai_explanations[chunk['chunk_id']]}")
+                            if chunk['chunk_id'] in st.session_state.ai_suggestions:
+                                sugg = st.session_state.ai_suggestions[chunk['chunk_id']]
+                                with st.expander("Suggested Edit"):
+                                    st.code(sugg["text"], language="markdown")
+                                    if sugg.get("explanation"):
+                                        st.markdown(f"_{sugg['explanation']}_")
+                    else:
+                        # Clear the placeholder if AI is not available or score too low
+                        ai_results_placeholder.empty()
                         
 
                 
